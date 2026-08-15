@@ -23,12 +23,15 @@ Design notes:
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
+import numpy as np
 from geoalchemy2 import functions as gfunc
+from sklearn.ensemble import IsolationForest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -37,6 +40,8 @@ from . import naaqs
 from .naaqs import POLLUTANT_KEYS
 from .station_meta import get_station_meta
 from .weather_client import WeatherClient, WeatherSnapshot
+
+log = logging.getLogger(__name__)
 
 PIPELINE_VERSION = "3.1.0"
 
@@ -150,11 +155,13 @@ def evaluate_rules(
     values: dict[str, Optional[float]],
     previous_aqi: Optional[float],
     gap_seconds: Optional[float],
+    ml_verdict: Optional[tuple[bool, str]] = None,
 ) -> DetectionResult:
-    """Run Rule A (threshold) and Rule B (rate-of-change) and return the verdict.
+    """Run Rule A (ML anomaly detector with threshold fallback) and Rule B (rate-of-change) and return the verdict.
 
     Pure function — no DB. ``gap_seconds`` is the time since the previous
     reading; used to proportionally scale the rate-of-change delta.
+    ``ml_verdict`` is (is_anomaly, reason) from the ML anomaly detector if evaluated.
     """
     factors = naaqs.compute_exceedance_factors(values)
     dom_key, dom_factor = naaqs.dominant_pollutant(values)
@@ -162,11 +169,18 @@ def evaluate_rules(
 
     reasons: list[str] = []
 
-    # ---- Rule A: threshold ------------------------------------------------
-    if current_aqi >= THRESHOLD_TOTAL_AQI:
-        reasons.append(
-            f"threshold_total_aqi: {current_aqi:.1f} >= {THRESHOLD_TOTAL_AQI:.0f}"
-        )
+    # ---- Rule A: ML anomaly / threshold -----------------------------------
+    if ml_verdict is not None:
+        is_anomaly, reason = ml_verdict
+        if is_anomaly and reason:
+            reasons.append(reason)
+    else:
+        # Default / offline fallback
+        if current_aqi >= THRESHOLD_TOTAL_AQI:
+            reasons.append(
+                f"threshold_total_aqi: {current_aqi:.1f} >= {THRESHOLD_TOTAL_AQI:.0f}"
+            )
+
     exceeded = [
         p for p in POLLUTANT_KEYS
         if (factors.get(p) or 0.0) > THRESHOLD_EXCEEDANCE
@@ -219,6 +233,66 @@ def _fetch_previous_reading(
         .limit(1)
     )
     return session.execute(stmt).scalars().first()
+
+
+def _detect_ml_anomaly(
+    session: Session,
+    station_id: str,
+    current_ts: datetime,
+    current_aqi: float,
+) -> tuple[bool, str]:
+    """Detect AQI anomaly using IsolationForest over up to 7 days of station history.
+
+    Rules (Member 1):
+    - Fetches the last 7 days of AQI readings for `station_id` from the DB.
+    - If fewer than 24 readings or time span < 24h are available, gracefully falls back
+      to the baseline `current_aqi >= THRESHOLD_TOTAL_AQI (150)`.
+    - Fits an IsolationForest(contamination=0.05, random_state=42) on [[hour_of_day, aqi_value], ...].
+    - Predicts on the current reading [[current_ts.hour, current_aqi]]. If pred == -1, triggers spike.
+    """
+    cutoff = current_ts - timedelta(days=7)
+    stmt = (
+        select(AqiReading.timestamp, AqiReading.aqi)
+        .where(
+            AqiReading.station_id == station_id,
+            AqiReading.timestamp >= cutoff,
+            AqiReading.timestamp <= current_ts,
+        )
+        .order_by(AqiReading.timestamp.asc())
+    )
+    rows = session.execute(stmt).all()
+
+    # Fallback if less than 24 readings in DB
+    if len(rows) < 24:
+        if current_aqi >= THRESHOLD_TOTAL_AQI:
+            return True, f"threshold_total_aqi (fallback <24h data): {current_aqi:.1f} >= {THRESHOLD_TOTAL_AQI:.0f}"
+        return False, ""
+
+    try:
+        first_ts = rows[0][0]
+        last_ts = rows[-1][0]
+        if (last_ts - first_ts).total_seconds() < 24 * 3600:
+            if current_aqi >= THRESHOLD_TOTAL_AQI:
+                return True, f"threshold_total_aqi (fallback <24h span): {current_aqi:.1f} >= {THRESHOLD_TOTAL_AQI:.0f}"
+            return False, ""
+
+        # Extract [hour_of_day, aqi_value] into a numpy array
+        X = np.array([[r[0].hour, float(r[1])] for r in rows], dtype=float)
+
+        clf = IsolationForest(contamination=0.05, random_state=42)
+        clf.fit(X)
+
+        current_sample = np.array([[current_ts.hour, float(current_aqi)]], dtype=float)
+        pred = clf.predict(current_sample)
+
+        if pred[0] == -1:
+            return True, f"ml_anomaly: IsolationForest anomaly detected (AQI {current_aqi:.1f} at {current_ts.strftime('%H:%M')})"
+        return False, ""
+    except Exception as exc:
+        log.warning("IsolationForest detection error, falling back to threshold: %s", exc)
+        if current_aqi >= THRESHOLD_TOTAL_AQI:
+            return True, f"threshold_total_aqi (fallback on error): {current_aqi:.1f} >= {THRESHOLD_TOTAL_AQI:.0f}"
+        return False, ""
 
 
 def _station_coordinates(session: Session, station: Station) -> tuple[float, float]:
@@ -384,7 +458,11 @@ class SpikeDetector:
         prev_aqi = prev.aqi if prev else None
         gap_seconds = (ts - prev.timestamp).total_seconds() if prev else None
 
-        detection = evaluate_rules(total_aqi, values, prev_aqi, gap_seconds)
+        ml_verdict = _detect_ml_anomaly(session, station_id, ts, total_aqi)
+
+        detection = evaluate_rules(
+            total_aqi, values, prev_aqi, gap_seconds, ml_verdict=ml_verdict
+        )
         if not detection.triggered and not force_payload:
             return None
 
