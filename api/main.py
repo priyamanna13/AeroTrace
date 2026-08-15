@@ -751,9 +751,21 @@ def run_attribution_endpoint(
     if is_simulated:
         full_payload["is_simulated"] = True
 
+    # ---- generate dynamic LLM enforcement dispatch (Member 2) --------------
+    try:
+        from pipeline.llm_service import generate_dispatch
+        dispatch_advisory = generate_dispatch(full_payload)
+        if dispatch_advisory and isinstance(dispatch_advisory, dict) and "en" in dispatch_advisory:
+            if "actionable_intelligence" not in full_payload or not isinstance(full_payload["actionable_intelligence"], dict):
+                full_payload["actionable_intelligence"] = {}
+            full_payload["actionable_intelligence"]["localized_advisory"] = dispatch_advisory
+    except Exception as exc:
+        log.warning("[llm_service] Failed generating dynamic dispatch: %s", exc)
+
     # ---- persist alert -----------------------------------------------------
     _persist_alert(session, station, full_payload)
     session.commit()
+
 
     # ---- live push broadcast (Phase 3) -------------------------------------
     manager.broadcast_sync(full_payload)
