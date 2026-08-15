@@ -48,6 +48,14 @@ const GLOBAL_STYLES = `
     70%  { transform: scale(6.0);  opacity: 0;    }
     100% { transform: scale(0.95); opacity: 0;    }
   }
+  @keyframes heroGlow {
+    0%, 100% { border-color: rgba(244, 63, 94, 0.35); box-shadow: 0 0 15px rgba(244, 63, 94, 0.06), inset 0 1px 1px rgba(255,255,255,0.12); }
+    50% { border-color: rgba(244, 63, 94, 0.75); box-shadow: 0 0 25px rgba(244, 63, 94, 0.18), inset 0 1px 1px rgba(255,255,255,0.18); }
+  }
+  @keyframes heroGlowBlue {
+    0%, 100% { border-color: rgba(96, 165, 250, 0.25); box-shadow: 0 0 15px rgba(96, 165, 250, 0.04), inset 0 1px 1px rgba(255,255,255,0.12); }
+    50% { border-color: rgba(96, 165, 250, 0.65); box-shadow: 0 0 25px rgba(96, 165, 250, 0.15), inset 0 1px 1px rgba(255,255,255,0.15); }
+  }
   @keyframes pulse {
     0%, 100% { opacity: 1;    transform: scale(1);    }
     50%       { opacity: 0.5;  transform: scale(0.88); }
@@ -87,11 +95,11 @@ const GLOBAL_STYLES = `
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   /* ── Root layout ── */
-  html, body, #root { width: 100%; height: 100%; overflow: hidden; background: #08080a; }
+  html, body, #root { width: 100%; height: 100%; overflow: hidden; background: #18181b; }
 
   .aq-root {
     width: 100vw; height: 100vh; display: flex;
-    background: #08080a;
+    background: #18181b;
     font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans', 'Segoe UI Emoji',
                  'Apple Color Emoji', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
     color: #f4f4f5; overflow: hidden;
@@ -185,7 +193,7 @@ const GLOBAL_STYLES = `
   .advisory-text         { font-size:13px;font-weight:400;line-height:1.9;color:#d4d4d8; }
 
   .sources-list { display:flex;flex-direction:column;gap:8px; }
-  .source-card  { background:rgba(255,255,255,0.016);border:1px solid rgba(255,255,255,0.045);border-radius:14px;padding:13px 14px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:background 0.15s,border-color 0.15s,box-shadow 0.15s; }
+  .source-card  { background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:13px 14px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:background 0.15s,border-color 0.15s,box-shadow 0.15s; }
   .source-card:hover  { background:rgba(255,255,255,0.032); }
   .source-card.active { background:rgba(251,191,36,0.05);border-color:rgba(251,191,36,0.20);box-shadow:0 0 0 1px rgba(251,191,36,0.08) inset; }
   .source-card.playback-highlight { border-color:rgba(251,191,36,0.5);animation:playbackPulse 1.8s ease-in-out infinite; }
@@ -716,7 +724,7 @@ function SimulationBanner({ onRevert, loading }) {
       borderRadius: 10, padding: '10px 14px',
       display: 'flex', alignItems: 'center', gap: 10,
     }}>
-      <span style={{ fontSize: 14, animation: 'livePulse 1.2s ease-in-out infinite' }}>&#x26A1;</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, animation: 'livePulse 1.2s ease-in-out infinite' }}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: 11, fontWeight: 800, color: '#f87171', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           SIMULATED DATA ACTIVE
@@ -752,7 +760,7 @@ function PlaybackBanner({ timestamp, isLoading, isGap }) {
         borderRadius: 10, padding: '10px 14px',
       }}>
         <div style={{ fontSize: 11, fontWeight: 700, color: '#818cf8', letterSpacing: '0.05em', marginBottom: 4 }}>
-          &#x26A0;&#xFE0F;&nbsp; HISTORICAL DATA UNAVAILABLE
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#818cf8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg> HISTORICAL DATA UNAVAILABLE</span>
         </div>
         <div style={{ fontSize: 10, color: '#6366f1', lineHeight: 1.5 }}>
           Backend replay endpoint returned no data for this timestamp.
@@ -768,7 +776,7 @@ function PlaybackBanner({ timestamp, isLoading, isGap }) {
       display: 'flex', alignItems: 'center', gap: 10,
     }}>
       <span style={{ fontSize: 13 }}>
-        {isLoading ? '\u23F3' : '\u23EE\uFE0F'}
+        {isLoading ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ animation: 'spin 1.2s linear infinite' }}><line x1="12" y1="2" x2="12" y2="6" /><line x1="12" y1="18" x2="12" y2="22" /><line x1="4.93" y1="4.93" x2="7.76" y2="7.76" /><line x1="16.24" y1="16.24" x2="19.07" y2="19.07" /><line x1="2" y1="12" x2="6" y2="12" /><line x1="18" y1="12" x2="22" y2="12" /><line x1="4.93" y1="19.07" x2="7.76" y2="16.24" /><line x1="16.24" y1="7.76" x2="19.07" y2="4.93" /></svg> : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 8 8 12 12 16" /><line x1="16" y1="12" x2="8" y2="12" /></svg>}
       </span>
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: 11, fontWeight: 700, color: '#fbbf24', letterSpacing: '0.05em' }}>
@@ -796,6 +804,313 @@ const getAqiCategoryInfo = (aqi) => {
   if (val <= 300) return { label: 'POOR', color: '#f97316', bg: 'rgba(249,115,22,0.12)', border: 'rgba(249,115,22,0.3)' };
   if (val <= 400) return { label: 'VERY POOR', color: '#ef4444', bg: 'rgba(239,68,68,0.12)', border: 'rgba(239,68,68,0.3)' };
   return { label: 'SEVERE', color: '#b91c1c', bg: 'rgba(185,28,28,0.15)', border: 'rgba(185,28,28,0.35)' };
+};
+
+
+// --- Premium Neutral SVG Source Icon Component ---
+const SourceIcon = ({ type, className = '', size = 16, color = 'currentColor' }) => {
+  const s = type?.toLowerCase() ?? '';
+  if (s.includes('construction')) {
+    return (
+      <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" style={{ display: 'inline-block', verticalAlign: 'middle' }}>
+        {/* Base */}
+        <path d="M3 20h18v2H3z" fill="#ea580c" />
+        {/* Cone Body */}
+        <path d="M10 3h4l5 17H5z" fill="#ea580c" />
+        {/* Stripe 1 (White/Silver) */}
+        <path d="M8.2 13h7.6l0.7 2H7.5z" fill="#e4e4e7" opacity="0.95" />
+        {/* Stripe 2 (White/Silver) */}
+        <path d="M10.6 5h2.8l0.6 2H10z" fill="#e4e4e7" opacity="0.95" />
+      </svg>
+    );
+  }
+  if (s.includes('industrial') || s.includes('emission')) {
+    return (
+      <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" style={{ display: 'inline-block', verticalAlign: 'middle' }}>
+        {/* Chimney smoke stacks */}
+        <rect x="7" y="6" width="3" height="10" fill="#475569" />
+        <rect x="14" y="4" width="3" height="12" fill="#475569" />
+        {/* Smoke puffs */}
+        <circle cx="8.5" cy="4" r="2" fill="#64748b" opacity="0.6" />
+        <circle cx="15.5" cy="2" r="2" fill="#64748b" opacity="0.6" />
+        {/* Factory building */}
+        <path d="M3 16h18v5H3z" fill="#3f3f46" />
+        <path d="M3 16l4-4v4l4-4v4l4-4v4h7v5H3z" fill="#d97706" />
+      </svg>
+    );
+  }
+  if (s.includes('traffic') || s.includes('road')) {
+    return (
+      <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" style={{ display: 'inline-block', verticalAlign: 'middle' }}>
+        {/* Car Body */}
+        <path d="M5 11h14l1.5 4.5A2 2 0 0 1 18.5 18h-13a2 2 0 0 1-2-2.5z" fill="#4b5563" />
+        {/* Windshield */}
+        <path d="M7 6h10l1.5 5H5.5z" fill="#1f2937" />
+        {/* Headlights (Glowing Warm Yellow) */}
+        <circle cx="6.5" cy="14.5" r="1.5" fill="#fde047" />
+        <circle cx="17.5" cy="14.5" r="1.5" fill="#fde047" />
+        {/* Wheels */}
+        <rect x="4.5" y="18" width="3" height="2" fill="#0f172a" rx="0.5" />
+        <rect x="16.5" y="18" width="3" height="2" fill="#0f172a" rx="0.5" />
+      </svg>
+    );
+  }
+  if (s.includes('waste') || s.includes('burn')) {
+    return (
+      <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" style={{ display: 'inline-block', verticalAlign: 'middle' }}>
+        {/* Waste Burning Fire */}
+        <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill="#ef4444" />
+        <path d="M12 12c0-.5-.2-.9-.4-1.3-.4-.8-.1-1.5.7-2.2.2.8.8 1.6 1.4 2.1.7.5 1 1.1 1 1.8a3.1 3.1 0 0 1-5.3 2.1c0-.4.1-.7.3-.9.7.7.9.8 1.3 1.3.4-.6.6-.9.6-1.5.3-.5.4-.7.4-1.1z" fill="#f97316" />
+      </svg>
+    );
+  }
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'inline-block', verticalAlign: 'middle' }}>
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  );
+};
+
+// --- Keyword Highlighter Helper ---
+const highlightKeywords = (text) => {
+  if (!text) return '';
+  
+  let parts = [text];
+  
+  const regexPatterns = [
+    { regex: /(AQI\s*\d+)/gi, color: '#fb923c' },
+    { regex: /(PM10|PM2\.5)/g, color: '#f87171' },
+    { regex: /(\d+\.?\d*\s*x\s*NAAQS limit|\d+\.?\d*\s*·\s*NAAQS limit)/gi, color: '#ef4444' },
+    { regex: /(Hinjewadi Phase-III Construction Cluster|Pimpri-Chinchwad Industrial Zone|Mumbai-Pune Expressway Entry Corridor|Mula-Mutha Riverbank Open Waste Burning Site|Hinjewadi Phase-III Construction)/gi, color: '#facc15' },
+    { regex: /(\d+\s*%)/g, color: '#34d399' },
+    { regex: /(Vibgyor High, Balewadi|Sahyadri Hospital|Vibgyor High)/gi, color: '#f43f5e' }
+  ];
+  
+  for (const pattern of regexPatterns) {
+    const newParts = [];
+    for (const part of parts) {
+      if (typeof part !== 'string') {
+        newParts.push(part);
+        continue;
+      }
+      
+      const splitText = part.split(pattern.regex);
+      if (splitText.length === 1) {
+        newParts.push(part);
+        continue;
+      }
+      
+      for (let i = 0; i < splitText.length; i++) {
+        if (i % 2 === 1) {
+          newParts.push(
+            <span key={`${pattern.color}-${i}`} style={{
+              fontWeight: 700,
+              color: pattern.color,
+              margin: '0 2px'
+            }}>
+              {splitText[i]}
+            </span>
+          );
+        } else {
+          newParts.push(splitText[i]);
+        }
+      }
+    }
+    parts = newParts;
+  }
+  
+  return parts;
+};
+
+// --- Scannable Advisory Renderer ---
+const renderScannableAdvisory = (text, lang) => {
+  if (!text) return null;
+  
+  // Split into sentences
+  const sentences = text.split('.').map(s => s.trim()).filter(Boolean);
+  
+  // Keywords to keep primary main points
+  const keepKeywords = [
+    'alert', 'recorded', 'pollutant', 'primary source', 'indicates', 
+    'school', 'hospital', 'located', 'secondary', 'anomaly', 'dispatched'
+  ];
+  
+  // Filter sentences (always keep the first one as primary warning context)
+  const filteredSentences = sentences.filter((sentence, idx) => {
+    if (idx === 0) return true;
+    const lower = sentence.toLowerCase();
+    return keepKeywords.some(keyword => lower.includes(keyword));
+  });
+  
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      {filteredSentences.map((sentence, idx) => {
+        let cleanSentence = sentence;
+        if (cleanSentence.endsWith('.')) {
+          cleanSentence = cleanSentence.slice(0, -1);
+        }
+        
+        // Check if it's the main header sentence
+        if (cleanSentence.includes('CRITICAL AIR QUALITY ALERT') || cleanSentence.includes('ALERT')) {
+          const delimiter = cleanSentence.includes('—') ? '—' : '-';
+          const parts = cleanSentence.split(delimiter);
+          const alertHeading = parts[0].trim();
+          const alertBody = parts[1] ? parts[1].trim() : '';
+          
+          return (
+            <div key={idx} style={{
+              background: 'rgba(239,68,68,0.03)',
+              border: '1px solid rgba(239,68,68,0.15)',
+              borderRadius: '10px',
+              padding: '10px 12px',
+              marginBottom: '4px'
+            }}>
+              <div style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: 'rgba(239,68,68,0.1)',
+                border: '1px solid rgba(239,68,68,0.18)',
+                borderRadius: '4px',
+                padding: '2px 6px',
+                fontSize: '9px',
+                fontWeight: 800,
+                color: '#f87171',
+                letterSpacing: '0.08em',
+                marginBottom: '6px',
+                textTransform: 'uppercase'
+              }}>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '2px' }}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                {alertHeading}
+              </div>
+              <div style={{ fontSize: '11px', color: '#fafafa', lineHeight: 1.4, fontWeight: 500 }}>
+                {highlightKeywords(alertBody || cleanSentence)}
+              </div>
+            </div>
+          );
+        }
+        
+        // Secondary alert sentence
+        if (cleanSentence.toLowerCase().includes('secondary alert') || cleanSentence.toLowerCase().includes('second alert')) {
+          const parts = cleanSentence.split(':');
+          const heading = parts[0].trim();
+          const body = parts[1] ? parts[1].trim() : '';
+          return (
+            <div key={idx} style={{
+              background: 'rgba(217,119,6,0.02)',
+              border: '1px solid rgba(217,119,6,0.12)',
+              borderRadius: '8px',
+              padding: '8px 10px',
+              fontSize: '11px',
+              color: '#d4d4d8',
+              lineHeight: 1.4
+            }}>
+              <span style={{ fontWeight: 700, color: '#d97706', textTransform: 'uppercase', fontSize: '9px', display: 'block', marginBottom: '2px' }}>
+                ⚠️ {heading}
+              </span>
+              {highlightKeywords(body || cleanSentence)}
+            </div>
+          );
+        }
+        
+        // General sentences
+        return (
+          <div key={idx} style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '8px',
+            fontSize: '11px',
+            color: '#d4d4d8',
+            lineHeight: 1.4,
+            padding: '2px 4px'
+          }}>
+            <span style={{ color: '#475569', marginTop: '3px', fontSize: '10px' }}>▪</span>
+            <div style={{ flex: 1 }}>
+              {highlightKeywords(cleanSentence)}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+// --- Mock Spike Data Generator (Offline Fallback Support) ---
+const getMockSpikeData = (stationName) => {
+  return {
+    ...dataContract,
+    trigger_station: {
+      ...dataContract.trigger_station,
+      name: stationName,
+      reading: {
+        ...dataContract.trigger_station?.reading,
+        total_aqi: 312,
+      }
+    },
+    actionable_intelligence: {
+      ...dataContract.actionable_intelligence,
+      enforcement_priority: 0.9,
+      priority_justification: "Simulated industrial emission spike detected. Local wind cone points directly to the factory sector.",
+      localized_advisory: {
+        en: "Alert: High AQI anomaly detected. Forensic field teams dispatched to secure target industrial sectors.",
+        hi: "अलर्ट: उच्च एक्यूआई दर्ज किया गया है। लक्षित उद्योगों की निगरानी के लिए टीमें भेजी गई हैं।",
+        mr: "अलर्ट: उच्च एक्यूआय आढळला आहे. लक्ष्यित उद्योगांना सुरक्षित करण्यासाठी पथके तैनात केली आहेत।"
+      },
+      field_team_assignment: {
+        team_id: "SQUAD-A4",
+        team_lead: "Inspector Patel",
+        contact: "+91 98765 43210",
+        eta_minutes: 12
+      },
+      recommended_actions: [
+        "Deploy mobile sensor array to verify chemical fingerprint.",
+        "Audit stack emissions of top 3 suspects.",
+        "Initiate temporary emission suppression controls."
+      ]
+    },
+    ranked_candidates: [
+      {
+        id: "src_1",
+        rank: 1,
+        name: "Pune Heavy Chemical Processing Zone",
+        type: "industrial",
+        geometry: {
+          type: "Point",
+          coordinates: [73.834, 18.535]
+        },
+        score_breakdown: {
+          confidence_score: 0.92
+        }
+      },
+      {
+        id: "src_2",
+        rank: 2,
+        name: "Old Pune Road Traffic Intersection",
+        type: "traffic",
+        geometry: {
+          type: "Point",
+          coordinates: [73.845, 18.525]
+        },
+        score_breakdown: {
+          confidence_score: 0.74
+        }
+      },
+      {
+        id: "src_3",
+        rank: 3,
+        name: "Local Municipal Landfill Burning Site",
+        type: "waste_burning",
+        geometry: {
+          type: "Point",
+          coordinates: [73.865, 18.545]
+        },
+        score_breakdown: {
+          confidence_score: 0.58
+        }
+      }
+    ]
+  };
 };
 
 export default function App() {
@@ -863,11 +1178,22 @@ export default function App() {
     actionable_intelligence,
   } = activeData || {};
 
-  const rawLat   = trigger_station?.coordinates?.[1];
-  const rawLng   = trigger_station?.coordinates?.[0];
+  let stationLat = trigger_station?.coordinates?.[1];
+  let stationLng = trigger_station?.coordinates?.[0];
+  let stationName = trigger_station?.name ?? currentStation;
+
+  if (stationName.toLowerCase() !== currentStation.toLowerCase() || !stationLat || !stationLng) {
+    const matched = PUNE_STATIONS.find(s => s.name.toLowerCase() === currentStation.toLowerCase());
+    if (matched) {
+      stationLng = matched.coordinates[0];
+      stationLat = matched.coordinates[1];
+      stationName = matched.name;
+    }
+  }
+
   const mapCenter = [
-    (typeof rawLat === 'number' && !isNaN(rawLat)) ? rawLat : 18.5204,
-    (typeof rawLng === 'number' && !isNaN(rawLng)) ? rawLng : 73.8567,
+    (typeof stationLat === 'number' && !isNaN(stationLat)) ? stationLat : 18.5204,
+    (typeof stationLng === 'number' && !isNaN(stationLng)) ? stationLng : 73.8567,
   ];
 
   const windDeg     = weather_snapshot?.wind_direction_deg ?? 0;
@@ -1087,11 +1413,18 @@ export default function App() {
         setIsAnimating(false);
         setCurrentHourIndex(23);
       } else {
-        console.warn('[Spike] Trigger returned non-OK status:', res.status);
+        throw new Error('Non-OK status');
       }
     } catch (err) {
-      console.warn('[Spike] Trigger failed — backend unreachable:', err);
-      // Do NOT set spikeActive: we cannot fake data silently
+      console.warn('[Spike] Trigger failed (offline) — running client-side simulation:', err);
+      const mockSpike = getMockSpikeData(currentStation);
+      startTransition(() => {
+        setDashboardData(mockSpike);
+      });
+      spikeActiveRef.current = true;
+      setSpikeActive(true);
+      setIsAnimating(false);
+      setCurrentHourIndex(23);
     } finally {
       setSpikeLoading(false);
     }
@@ -1102,7 +1435,6 @@ export default function App() {
     spikeActiveRef.current = false;
     setSpikeActive(false);
     try {
-      // Clear simulated database records first
       await fetch(
         `${API.BASE_URL}/api/v1/simulation/revert-spike?station_name=${currentStation}`,
         { method: 'POST' }
@@ -1116,8 +1448,10 @@ export default function App() {
       setConnectionStatus('live');
       pollFailureCount.current = 0;
     } catch (err) {
-      console.warn('[Spike] Revert fetch failed:', err);
-      // Keep whatever data we have; polling will recover
+      console.warn('[Spike] Revert fetch failed (offline) — resetting to fallback:', err);
+      startTransition(() => {
+        setDashboardData(dataContract);
+      });
     } finally {
       setSpikeLoading(false);
     }
@@ -1151,7 +1485,7 @@ export default function App() {
           </div>
 
           <div style={{ fontSize: '14px', fontWeight: 700, color: '#f4f4f5', marginBottom: '4px' }}>
-            &#x1F6A8; Spike detected at {websocketAlert.station}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18.67 19a2 2 0 0 0-1.8-2.83H7.13A2 2 0 0 0 5.33 19M12 3v3M19.07 4.93L17 7M4.93 4.93L7 7M2 20h20M12 8a4 4 0 0 1 4 4v5H8v-5a4 4 0 0 1 4-4z" /></svg>Spike detected at {websocketAlert.station}</span>
           </div>
           <div style={{ fontSize: '12px', color: '#a1a1aa', marginBottom: '12px', lineHeight: '1.4' }}>
             {activeLang === 'hi'
@@ -1184,6 +1518,419 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* ── SIDEBAR ── */}
+      <div className="sidebar">
+        <div className="sidebar-scroll">
+          {/* Telemetry Loader Banner */}
+          {(connectionStatus === 'refreshing' || spikeLoading || loading || isFetching) && (
+            <div style={{
+              background: 'rgba(59, 130, 246, 0.12)',
+              border: '1px solid rgba(59, 130, 246, 0.3)',
+              borderRadius: '8px',
+              padding: '10px 14px',
+              marginBottom: '16px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '10px',
+              fontSize: '11px',
+              color: '#60a5fa',
+              fontWeight: 700,
+              fontFamily: 'monospace',
+              letterSpacing: '0.05em',
+              boxShadow: '0 4px 14px rgba(59, 130, 246, 0.15)'
+            }}>
+              <span className="spinner" style={{
+                display: 'inline-block',
+                width: '14px',
+                height: '14px',
+                border: '2px solid currentColor',
+                borderTopColor: 'transparent',
+                borderRadius: '50%',
+                animation: 'spin 0.8s linear infinite'
+              }}/>
+              FETCHING LIVE TELEMETRY (OWM / WAQI / CPCB)... PLEASE WAIT
+            </div>
+          )}
+
+          {/* Branding Header */}
+          <div style={{ padding: '0 0 10px 0', borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <svg width="22" height="22" viewBox="0 0 64 64" fill="none" style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '6px' }}>
+                <defs>
+                  <linearGradient id="leafTopGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#1e3a8a" />
+                    <stop offset="50%" stopColor="#0284c7" />
+                    <stop offset="100%" stopColor="#00f5d4" />
+                  </linearGradient>
+                  <linearGradient id="leafBotGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#0b132b" />
+                    <stop offset="100%" stopColor="#1e40af" />
+                  </linearGradient>
+                  <linearGradient id="radarSweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="rgba(0,245,212,0.05)" />
+                    <stop offset="100%" stopColor="rgba(0,245,212,0.45)" />
+                  </linearGradient>
+                </defs>
+                <g transform="translate(4,4)">
+                  <path d="M 12,46 C 20,20 40,12 48,14" stroke="url(#leafTopGrad)" strokeWidth="3.5" strokeLinecap="round" />
+                  <path d="M 12,46 C 28,50 44,40 48,14" stroke="url(#leafBotGrad)" strokeWidth="3.5" strokeLinecap="round" />
+                  <path d="M 8,50 L 14,44" stroke="#0b132b" strokeWidth="4.5" strokeLinecap="round" />
+                  <path d="M 14,44 L 48,14" stroke="#1c2541" strokeWidth="2.5" strokeLinecap="round" />
+                  <path d="M 24,34 L 38,28 L 32,38 Z" fill="url(#radarSweepGrad)" />
+                  <path d="M 24,34 L 24,24 L 38,28 L 30,32 L 24,34" stroke="#00f5d4" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                </g>
+              </svg>
+              <span style={{ fontSize: '18px', fontWeight: 800, color: '#fafafa', letterSpacing: '0.04em' }}>
+                AeroTrace A(Q)I
+              </span>
+            </div>
+            <div style={{ fontSize: '11px', color: '#71717a', marginTop: '4px', fontWeight: 500, letterSpacing: '0.02em' }}>
+              Urban Pollution Intervention Intelligence
+            </div>
+          </div>
+
+          {/* Header */}
+          <div className="header-row">
+            <div style={{ flex: 1 }}>
+              <div className="header-meta">{trigger_station?.network ?? 'CPCB_CAAQMS'}</div>
+              <div className="header-title">{trigger_station?.name ?? currentStation}</div>
+              <div className="header-sub">{trigger_station?.city ?? 'Pune'}, {t.maharashtra}</div>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+              {/* AQI pill */}
+              {(() => {
+                const info = getAqiCategoryInfo(trigger_station?.reading?.total_aqi);
+                return (
+                  <div className="aqi-pill" style={{
+                    background: info.bg,
+                    border: `1px solid ${info.border}`,
+                    transition: 'all 0.3s ease'
+                  }}>
+                    <div className="aqi-pulse-dot" style={{ background: info.color }}/>
+                    <div>
+                      <div className="aqi-number" style={{ color: info.color }}>{trigger_station?.reading?.total_aqi ?? '\u2014'}</div>
+                      <div className="aqi-label" style={{ color: info.color, opacity: 0.8 }}>AQI</div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* ── EMERGENCY SPIKE BUTTON ──
+                  Only rendered when live feed has failed ≥ SPIKE_FAILURE_THRESHOLD polls.
+                  Hidden completely during normal operation. */}
+              {!spikeActive && (
+                <button
+                  id="spike-fallback-btn"
+                  onClick={triggerSpike}
+                  disabled={spikeLoading}
+                  title="Trigger a simulated pollution spike for this station"
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 5,
+                    padding: '5px 10px', borderRadius: 8,
+                    border: '1px solid rgba(239,68,68,0.45)',
+                    background: 'rgba(239,68,68,0.10)',
+                    color: '#ef4444',
+                    fontSize: 10, fontWeight: 800, fontFamily: 'monospace',
+                    letterSpacing: '0.05em', textTransform: 'uppercase',
+                    cursor: spikeLoading ? 'wait' : 'pointer',
+                    opacity: spikeLoading ? 0.6 : 1,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {spikeLoading ? (
+                    <>
+                      <span style={{ display: 'inline-block', width: 8, height: 8, border: '1.5px solid currentColor', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }}/>
+                      Loading&hellip;
+                    </>
+                  ) : (
+                    <>⚡ Spike</>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* ── STATUS BANNERS (ordered by priority) ── */}
+          {spikeActive && (
+            <SimulationBanner onRevert={revertFromSpike} loading={spikeLoading} />
+          )}
+          {!spikeActive && connectionStatus !== 'live' && (
+            <ConnectionBanner status={connectionStatus} lastUpdated={lastUpdated} />
+          )}
+
+          <div className="rule" style={{ margin: '4px 0' }}/>
+
+          {/* ── ACTION ADVISORY ── */}
+          <div>
+            <div className="advisory-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span className="section-label" style={{ letterSpacing: '0.15em' }}>
+                  {activeLang === 'en' ? t.action_advisory.toUpperCase() : t.action_advisory}
+                </span>
+              </div>
+              <div className="lang-switcher">
+                {['en', 'hi', 'mr'].map((lang) => (
+                  <button
+                    key={lang}
+                    onClick={() => setActiveLang(lang)}
+                    className={`lang-btn${activeLang === lang ? ' active' : ''}`}
+                  >
+                    {LANG_LABELS[lang]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Ambiguity alert */}
+            {activeData?.pre_alerts?.source?.includes('AMBIGUITY') && (
+              <div style={{
+                background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)',
+                borderRadius: '12px', padding: '12px 16px', marginBottom: '12px',
+                display: 'flex', alignItems: 'center', gap: '10px',
+              }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, animation: 'livePulse 2s infinite' }}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" strokeWidth="2.5" /><line x1="12" y1="17" x2="12.01" y2="17" strokeWidth="3" /></svg>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: '11px', fontWeight: 800, color: '#f59e0b', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+                    {activeLang === 'en' ? 'Ambiguity Warning'
+                    : activeLang === 'hi' ? '\u0905\u0938\u094D\u092A\u0937\u094D\u091F\u0924\u093E \u091A\u0947\u0924\u093E\u0935\u0928\u0940'
+                    : '\u0905\u0938\u094D\u092A\u0937\u094D\u091F\u0924\u093E \u091A\u0947\u0924\u093E\u0935\u0923\u0940'}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#fbbf24', marginTop: '2px', fontWeight: 500 }}>
+                    {activeLang === 'en'
+                      ? 'Multiple potential sources identified. On-field verification recommended.'
+                      : activeLang === 'hi'
+                      ? '\u0915\u0908 \u0938\u0902\u092D\u093E\u0935\u093F\u0924 \u0938\u094D\u0930\u094B\u0924 \u092E\u093F\u0932\u0947 \u0939\u0948\u0902\u0964 \u091C\u092E\u0940\u0928\u0940 \u0938\u0924\u094D\u092F\u093E\u092A\u0928 \u0915\u0940 \u0938\u093F\u092B\u093E\u0930\u093F\u0936 \u0915\u0940 \u091C\u093E\u0924\u0940 \u0939\u0948\u0964'
+                      : '\u0905\u0928\u0947\u0915 \u0938\u0902\u092D\u093E\u0935\u094D\u092F \u0938\u094D\u0930\u094B\u0924 \u0906\u0922\u0933\u0932\u0947 \u0906\u0939\u0947\u0924. \u092A\u094D\u0930\u0924\u094D\u092F\u0915\u094D\u0937 \u0924\u092A\u093E\u0938\u0923\u0940\u091A\u0940 \u0936\u093F\u092B\u093E\u0930\u0938 \u0915\u0947\u0932\u0940 \u091C\u093E\u0924\u0947.'}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="advisory-card" style={{ background: 'rgba(239,68,68,0.02)', border: '1px solid rgba(239,68,68,0.22)', boxShadow: '0 0 15px rgba(239,68,68,0.05)', padding: '14px', borderRadius: '14px', marginBottom: '4px', backdropFilter: 'blur(8px)' }}>
+              {(() => {
+                const advisoryObj = activeData?.actionable_intelligence?.localized_advisory;
+                const text = advisoryObj
+                  ? (activeLang === 'hi' ? advisoryObj.hi : activeLang === 'mr' ? advisoryObj.mr : advisoryObj.en)
+                  : '';
+                if (!text) {
+                  return <p className="advisory-text" style={{ fontSize: '11px', color: '#71717a' }}>{loading ? 'Loading advisory\u2026' : 'No advisory available.'}</p>;
+                }
+                return renderScannableAdvisory(text, activeLang);
+              })()}
+            </div>
+
+          {/* ── FORENSIC ENFORCEMENT ACTION CENTER — only shown when AQI warrants action ── */}
+            {activeData?.actionable_intelligence &&
+             activeData.actionable_intelligence.enforcement_priority > 0 &&
+             activeData.actionable_intelligence.recommended_actions?.length > 0 && (
+              <div style={{
+                background: 'rgba(20, 20, 25, 0.88)',
+                animation: activeData.actionable_intelligence.enforcement_priority > 0.3 ? 'heroGlow 3s infinite ease-in-out' : 'heroGlowBlue 3s infinite ease-in-out',
+                border: activeData.actionable_intelligence.enforcement_priority > 0.3 ? '1.5px solid rgba(244,63,94,0.35)' : '1.5px solid rgba(96,165,250,0.25)',
+                borderRadius: '16px',
+                padding: '16px',
+                marginTop: '12px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+                    <span style={{
+                      fontSize: '11px', fontWeight: 800,
+                      color: activeData.actionable_intelligence.enforcement_priority > 0.3 ? '#f43f5e' : '#60a5fa',
+                      letterSpacing: '0.08em', textTransform: 'uppercase'
+                    }}>
+                      {activeLang === 'en' ? 'Forensic Action Center'
+                      : activeLang === 'hi' ? 'प्रवर्तन कार्रवाई केंद्र'
+                      : 'प्रवर्तन कार्रवाही केंद्र'}
+                    </span>
+                  </div>
+                  <span style={{
+                    fontSize: '9px', fontWeight: 800,
+                    color: activeData.actionable_intelligence.enforcement_priority > 0.3 ? '#f43f5e' : '#a1a1aa',
+                    background: activeData.actionable_intelligence.enforcement_priority > 0.3 ? 'rgba(244,63,94,0.1)' : 'rgba(255,255,255,0.05)',
+                    padding: '2px 8px', borderRadius: '4px',
+                    border: activeData.actionable_intelligence.enforcement_priority > 0.3 ? '1px solid rgba(244,63,94,0.2)' : '1px solid rgba(255,255,255,0.08)'
+                  }}>
+                    {activeData.actionable_intelligence.enforcement_priority > 0.3
+                      ? (activeLang === 'en' ? 'HIGH PRIORITY' : 'उच्च प्राथमिकता')
+                      : (activeLang === 'en' ? 'MONITORING' : 'निऐंत्रण')}
+                  </span>
+                </div>
+
+                {activeData.actionable_intelligence.priority_justification && (
+                  <div style={{ fontSize: '11px', color: '#a1a1aa', lineHeight: 1.4, fontStyle: 'italic' }}>
+                    "{activeData.actionable_intelligence.priority_justification}"
+                  </div>
+                )}
+
+                {activeData.actionable_intelligence.field_team_assignment && (
+                  <div style={{
+                    background: 'rgba(255,255,255,0.02)',
+                    border: '1px solid rgba(255,255,255,0.04)',
+                    borderRadius: '10px',
+                    padding: '8px 10px',
+                    fontSize: '11px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#e4e4e7' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18.67 19a2 2 0 0 0-1.8-2.83H7.13A2 2 0 0 0 5.33 19M12 3v3M19.07 4.93L17 7M4.93 4.93L7 7M2 20h20M12 8a4 4 0 0 1 4 4v5H8v-5a4 4 0 0 1 4-4z" /></svg>Dispatch Squad:</span>
+                      <span style={{ fontFamily: 'monospace', color: activeData.actionable_intelligence.enforcement_priority > 0.3 ? '#f43f5e' : '#60a5fa', fontWeight: 800 }}>
+                        {activeData.actionable_intelligence.field_team_assignment.team_id}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#a1a1aa' }}>
+                      <span>Squad Lead:</span>
+                      <span>{activeData.actionable_intelligence.field_team_assignment.team_lead}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#a1a1aa' }}>
+                      <span>Squad Contact:</span>
+                      <span style={{ fontFamily: 'monospace' }}>{activeData.actionable_intelligence.field_team_assignment.contact}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#a1a1aa' }}>
+                      <span>Response ETA:</span>
+                      <span style={{ color: '#fb923c', fontWeight: 700 }}>~{activeData.actionable_intelligence.field_team_assignment.eta_minutes} mins</span>
+                    </div>
+                  </div>
+                )}
+
+                {activeData.actionable_intelligence.recommended_actions && activeData.actionable_intelligence.recommended_actions.length > 0 && (
+                  <div style={{ borderTop: '1px solid rgba(255,255,255,0.04)', paddingTop: '8px' }}>
+                    <div style={{ fontSize: '10px', fontWeight: 800, color: '#e4e4e7', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
+                      Forensic Checklist:
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '14px', fontSize: '11px', color: '#d4d4d8', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                      {activeData.actionable_intelligence.recommended_actions.map((act, idx) => (
+                        <li key={idx} style={{ lineHeight: 1.35 }}>{act}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="rule" style={{ margin: '4px 0' }}/>
+
+          {/* ── ATTRIBUTED SOURCES ── */}
+          <div>
+            <div style={{ marginBottom: 12 }}>
+              <span className="section-label">{t.attributed_sources}</span>
+              {isInPlayback && currentHourIndex < 23 && (
+                <span style={{ marginLeft: 8, fontSize: 9, color: '#fbbf24', fontFamily: 'monospace', background: 'rgba(251,191,36,0.1)', padding: '1px 6px', borderRadius: 4, border: '1px solid rgba(251,191,36,0.2)' }}>
+                  REPLAY
+                </span>
+              )}
+            </div>
+            <div className="sources-list">
+              {ranked_candidates?.map((src, idx) => {
+                const score    = src?.score_breakdown?.confidence_score ?? 0;
+                const color    = confidenceColor(score);
+                const pct      = (score * 100).toFixed(0);
+                // rendered via SourceIcon component
+                const isActive = activeSource === src?.id;
+                const isTop    = idx === 0 && isInPlayback && currentHourIndex < 23;
+                const typeLabel = translateSourceType(src?.type, activeLang);
+
+                return (
+                  <div
+                    key={src?.id ?? idx}
+                    className={`source-card${isActive ? ' active' : ''}${isTop ? ' playback-highlight' : ''}`}
+                    onClick={() => setActiveSource(isActive ? null : src?.id)}
+                  >
+                    <div className="source-icon-box" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', borderColor: `${color}55`, borderWidth: '1.5px', borderStyle: 'solid', background: `${color}08` }}><SourceIcon type={src?.type} color={color} size={26} /></div>
+                    <div className="source-info">
+                      <div className="source-top">
+                        <span className="rank-badge">{t.rank_prefix}{src?.rank}</span>
+                        <span className="source-type-tag">{typeLabel}</span>
+                        {isTop && (
+                          <span style={{ fontSize: 9, color: '#fbbf24', fontFamily: 'monospace', marginLeft: 2 }}>&#x25B2; DOMINANT</span>
+                        )}
+                      </div>
+                      <div className="source-name">{translateSourceName(src?.name, activeLang)}</div>
+                      <div className="conf-bar-wrap">
+                        <div className="conf-bar-fill" style={{ width: `${pct}%`, background: color }}/>
+                      </div>
+                    </div>
+                    <div className="confidence-block">
+                      <div className="confidence-number" style={{ color }}>{pct}%</div>
+                      <div className="confidence-sub">{t.match}</div>
+                    </div>
+                  </div>
+                );
+              })}
+              {(!ranked_candidates || ranked_candidates.length === 0) && !loading && (
+                <div style={{ fontSize: 12, color: '#52525b', textAlign: 'center', padding: '20px 0' }}>
+                  No sources attributed
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* ── PRE-EMPTIVE FORECAST ── */}
+          {activeData?.pre_alerts && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span className="section-label" style={{ color: '#fb923c', letterSpacing: '0.2em' }}>
+                  {activeLang === 'en' ? 'PRE-EMPTIVE FORECAST'
+                  : activeLang === 'hi' ? '\u0906\u0917\u093E\u092E\u0940 \u092A\u0942\u0930\u094D\u0935\u093E\u0928\u0941\u092E\u093E\u0928'
+                  : '\u0906\u0917\u093E\u092E\u0940 \u0905\u0902\u0926\u093E\u091C'}
+                </span>
+                <span style={{ fontSize: 10, background: 'rgba(251,146,60,0.12)', border: '1px solid rgba(251,146,60,0.22)', color: '#fb923c', padding: '2px 8px', borderRadius: '50px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  {activeLang === 'en' ? 'Predictive' : '\u0905\u0928\u0941\u092E\u093E\u0928\u093F\u0924'}
+                </span>
+              </div>
+
+              <div style={{ background: 'rgba(251,146,60,0.025)', border: '1px solid rgba(251,146,60,0.12)', borderRadius: 14, padding: 14, position: 'relative', overflow: 'hidden' }}>
+                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '1.5px', background: 'linear-gradient(to right, #fb923c, transparent)' }}/>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#f4f4f5' }}>
+                    {translateSourceName(activeData.pre_alerts.source, activeLang)}
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: '#fb923c', fontFamily: 'monospace' }}>
+                      +{activeData.pre_alerts.estimated_aqi_increase} AQI
+                    </div>
+                    <div style={{ fontSize: 9, color: '#a1a1aa', fontWeight: 600, textTransform: 'uppercase', marginTop: 2 }}>
+                      {activeLang === 'en' ? 'Est. Impact' : '\u0938\u0902\u092D\u093E\u0935\u093F\u0924 \u092A\u094D\u0930\u092D\u093E\u0935'}
+                    </div>
+                  </div>
+                </div>
+                <p style={{ fontSize: 12, color: '#d4d4d8', lineHeight: 1.6, marginBottom: 10, fontWeight: 500 }}>
+                  {translatePreAlertAdvisory(activeData.pre_alerts.advisory, activeLang)}
+                </p>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,0.03)', padding: '6px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.04)' }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, animation: 'livePulse 1.5s ease-in-out infinite' }}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: '#a1a1aa' }}>
+                    {activeLang === 'en' ? 'Impact ETA: '
+                    : activeLang === 'hi' ? '\u092A\u094D\u0930\u092D\u093E\u0935 \u0915\u093E \u0938\u092E\u092F: '
+                    : '\u092A\u094D\u0930\u092D\u093E\u0935 \u0935\u0947\u0933: '}
+                    <span style={{ color: '#fb923c', fontFamily: 'monospace', fontWeight: 700 }}>
+                      ~{activeData.pre_alerts.eta_minutes} mins
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="sidebar-footer">
+          <span className="footer-engine">{t.footer_engine}</span>
+          <span className="footer-version">
+            v{actionable_intelligence?.enforcement_priority ?? '1'}.04
+            {spikeActive && <span style={{ color: '#f87171', marginLeft: 6 }}>[SIM]</span>}
+            {usingCachedFallback && <span style={{ color: '#71717a', marginLeft: 6 }}>[cached]</span>}
+          </span>
+        </div>
+      </div>
 
       {/* ── MAP PANEL ── */}
       <div className="map-panel">
@@ -1222,12 +1969,12 @@ export default function App() {
                 key={coneKey}
                 data={geoData}
                 style={() => ({
-                  color:       isActive ? '#fb923c' : '#0ea5e9',
-                  weight:      isActive ? 1.5 : 0.8,
-                  fillColor:   isActive ? '#fb923c' : '#0ea5e9',
-                  fillOpacity: isActive ? 0.07 : 0.025,
-                  opacity:     isActive ? 0.8  : 0.3,
-                  dashArray:   '5, 5',
+                  color:       isActive ? '#fb923c' : 'transparent',
+                  weight:      isActive ? 2.5 : 0,
+                  fillColor:   isActive ? '#fb923c' : 'transparent',
+                  fillOpacity: isActive ? 0.26 : 0,
+                  opacity:     isActive ? 0.95 : 0,
+                  dashArray:   isActive ? '6, 6' : null,
                 })}
               />
             );
@@ -1379,7 +2126,7 @@ export default function App() {
 
         {/* ── MET STRIP ── */}
         <div className="met-badge">
-          <span className="met-icon">&#x1F321;&#xFE0F;</span>
+          <span className="met-icon" style={{ display: 'inline-flex', alignItems: 'center' }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" /></svg></span>
           <span className="met-label">{t.met_label}</span>
           <div className="met-dot"/>
           <span className="met-value">{weather_snapshot?.wind_speed_kmh ?? '\u2014'} km/h</span>
@@ -1484,394 +2231,6 @@ export default function App() {
             )}
           </div>
         </div>
-      </div>
-
-      {/* ── SIDEBAR ── */}
-      <div className="sidebar">
-        <div className="sidebar-scroll">
-
-          {/* Telemetry Loader Banner */}
-          {(connectionStatus === 'refreshing' || spikeLoading || loading || isFetching) && (
-            <div style={{
-              background: 'rgba(59, 130, 246, 0.12)',
-              border: '1px solid rgba(59, 130, 246, 0.3)',
-              borderRadius: '8px',
-              padding: '10px 14px',
-              marginBottom: '16px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '10px',
-              fontSize: '11px',
-              color: '#60a5fa',
-              fontWeight: 700,
-              fontFamily: 'monospace',
-              letterSpacing: '0.05em',
-              boxShadow: '0 4px 14px rgba(59, 130, 246, 0.15)'
-            }}>
-              <span className="spinner" style={{
-                display: 'inline-block',
-                width: '14px',
-                height: '14px',
-                border: '2px solid currentColor',
-                borderTopColor: 'transparent',
-                borderRadius: '50%',
-                animation: 'spin 0.8s linear infinite'
-              }}/>
-              FETCHING LIVE TELEMETRY (OWM / WAQI / CPCB)... PLEASE WAIT
-            </div>
-          )}
-
-          {/* Header */}
-          <div className="header-row">
-            <div style={{ flex: 1 }}>
-              <div className="header-meta">{trigger_station?.network ?? 'CPCB_CAAQMS'}</div>
-              <div className="header-title">{trigger_station?.name ?? currentStation}</div>
-              <div className="header-sub">{trigger_station?.city ?? 'Pune'}, {t.maharashtra}</div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
-              {/* AQI pill */}
-              {(() => {
-                const info = getAqiCategoryInfo(trigger_station?.reading?.total_aqi);
-                return (
-                  <div className="aqi-pill" style={{
-                    background: info.bg,
-                    border: `1px solid ${info.border}`,
-                    transition: 'all 0.3s ease'
-                  }}>
-                    <div className="aqi-pulse-dot" style={{ background: info.color }}/>
-                    <div>
-                      <div className="aqi-number" style={{ color: info.color }}>{trigger_station?.reading?.total_aqi ?? '\u2014'}</div>
-                      <div className="aqi-label" style={{ color: info.color, opacity: 0.8 }}>AQI</div>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* ── EMERGENCY SPIKE BUTTON ──
-                  Only rendered when live feed has failed ≥ SPIKE_FAILURE_THRESHOLD polls.
-                  Hidden completely during normal operation. */}
-              {!spikeActive && (
-                <button
-                  id="spike-fallback-btn"
-                  onClick={triggerSpike}
-                  disabled={spikeLoading}
-                  title="Trigger a simulated pollution spike for this station"
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: 5,
-                    padding: '5px 10px', borderRadius: 8,
-                    border: '1px solid rgba(239,68,68,0.45)',
-                    background: 'rgba(239,68,68,0.10)',
-                    color: '#ef4444',
-                    fontSize: 10, fontWeight: 800, fontFamily: 'monospace',
-                    letterSpacing: '0.05em', textTransform: 'uppercase',
-                    cursor: spikeLoading ? 'wait' : 'pointer',
-                    opacity: spikeLoading ? 0.6 : 1,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {spikeLoading ? (
-                    <>
-                      <span style={{ display: 'inline-block', width: 8, height: 8, border: '1.5px solid currentColor', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }}/>
-                      Loading&hellip;
-                    </>
-                  ) : (
-                    <>⚡ Spike</>
-                  )}
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="rule"/>
-
-          {/* ── STATUS BANNERS (ordered by priority) ── */}
-          {spikeActive && (
-            <SimulationBanner onRevert={revertFromSpike} loading={spikeLoading} />
-          )}
-          {!spikeActive && connectionStatus !== 'live' && (
-            <ConnectionBanner status={connectionStatus} lastUpdated={lastUpdated} />
-          )}
-          {usingCachedFallback && !spikeActive && connectionStatus === 'live' && (
-            <div style={{ background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.18)', borderRadius: 10, padding: '8px 12px', fontSize: 11, color: '#f87171', fontWeight: 700 }}>
-              &#x1F4E1; OFFLINE \u2014 cached snapshot
-            </div>
-          )}
-          {(isInPlayback && currentHourIndex < 23) && (
-            <PlaybackBanner
-              timestamp={currentTimestamp}
-              isLoading={replayLoading}
-              isGap={timelineGap && !playbackFrame}
-            />
-          )}
-
-          {/* ── ACTION ADVISORY ── */}
-          <div>
-            <div className="advisory-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span className="section-label" style={{ letterSpacing: '0.15em' }}>
-                  {activeLang === 'en' ? t.action_advisory.toUpperCase() : t.action_advisory}
-                </span>
-              </div>
-              <div className="lang-switcher">
-                {['en', 'hi', 'mr'].map((lang) => (
-                  <button
-                    key={lang}
-                    onClick={() => setActiveLang(lang)}
-                    className={`lang-btn${activeLang === lang ? ' active' : ''}`}
-                  >
-                    {LANG_LABELS[lang]}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Ambiguity alert */}
-            {activeData?.pre_alerts?.source?.includes('AMBIGUITY') && (
-              <div style={{
-                background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)',
-                borderRadius: '12px', padding: '12px 16px', marginBottom: '12px',
-                display: 'flex', alignItems: 'center', gap: '10px',
-              }}>
-                <span style={{ fontSize: '16px', animation: 'livePulse 2s infinite' }}>&#x26A0;&#xFE0F;</span>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: '11px', fontWeight: 800, color: '#f59e0b', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                    {activeLang === 'en' ? 'Ambiguity Warning'
-                    : activeLang === 'hi' ? '\u0905\u0938\u094D\u092A\u0937\u094D\u091F\u0924\u093E \u091A\u0947\u0924\u093E\u0935\u0928\u0940'
-                    : '\u0905\u0938\u094D\u092A\u0937\u094D\u091F\u0924\u093E \u091A\u0947\u0924\u093E\u0935\u0923\u0940'}
-                  </div>
-                  <div style={{ fontSize: '12px', color: '#fbbf24', marginTop: '2px', fontWeight: 500 }}>
-                    {activeLang === 'en'
-                      ? 'Multiple potential sources identified. On-field verification recommended.'
-                      : activeLang === 'hi'
-                      ? '\u0915\u0908 \u0938\u0902\u092D\u093E\u0935\u093F\u0924 \u0938\u094D\u0930\u094B\u0924 \u092E\u093F\u0932\u0947 \u0939\u0948\u0902\u0964 \u091C\u092E\u0940\u0928\u0940 \u0938\u0924\u094D\u092F\u093E\u092A\u0928 \u0915\u0940 \u0938\u093F\u092B\u093E\u0930\u093F\u0936 \u0915\u0940 \u091C\u093E\u0924\u0940 \u0939\u0948\u0964'
-                      : '\u0905\u0928\u0947\u0915 \u0938\u0902\u092D\u093E\u0935\u094D\u092F \u0938\u094D\u0930\u094B\u0924 \u0906\u0922\u0933\u0932\u0947 \u0906\u0939\u0947\u0924. \u092A\u094D\u0930\u0924\u094D\u092F\u0915\u094D\u0937 \u0924\u092A\u093E\u0938\u0923\u0940\u091A\u0940 \u0936\u093F\u092B\u093E\u0930\u0938 \u0915\u0947\u0932\u0940 \u091C\u093E\u0924\u0947.'}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="advisory-card">
-              <p className="advisory-text">
-                {(() => {
-                  const advisoryObj = activeData?.actionable_intelligence?.localized_advisory;
-                  const text = advisoryObj
-                    ? (activeLang === 'hi' ? advisoryObj.hi : activeLang === 'mr' ? advisoryObj.mr : advisoryObj.en)
-                    : '';
-                  return text || (loading ? 'Loading advisory\u2026' : 'No advisory available.');
-                })()}
-              </p>
-            </div>
-
-            {/* ── FORENSIC ENFORCEMENT ACTION CENTER — only shown when AQI warrants action ── */}
-            {activeData?.actionable_intelligence &&
-             activeData.actionable_intelligence.enforcement_priority > 0 &&
-             activeData.actionable_intelligence.recommended_actions?.length > 0 && (
-              <div style={{
-                background: activeData.actionable_intelligence.enforcement_priority > 0.3 ? 'rgba(244,63,94,0.03)' : 'rgba(96,165,250,0.02)',
-                border: activeData.actionable_intelligence.enforcement_priority > 0.3 ? '1px solid rgba(244,63,94,0.15)' : '1px solid rgba(96,165,250,0.1)',
-                borderRadius: '16px',
-                padding: '14px',
-                marginTop: '12px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '10px'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ fontSize: '14px' }}>🛡️</span>
-                    <span style={{
-                      fontSize: '11px', fontWeight: 800,
-                      color: activeData.actionable_intelligence.enforcement_priority > 0.3 ? '#f43f5e' : '#60a5fa',
-                      letterSpacing: '0.08em', textTransform: 'uppercase'
-                    }}>
-                      {activeLang === 'en' ? 'Forensic Action Center'
-                      : activeLang === 'hi' ? 'प्रवर्तन कार्रवाई केंद्र'
-                      : 'प्रवर्तन कार्रवाही केंद्र'}
-                    </span>
-                  </div>
-                  <span style={{
-                    fontSize: '9px', fontWeight: 800,
-                    color: activeData.actionable_intelligence.enforcement_priority > 0.3 ? '#f43f5e' : '#a1a1aa',
-                    background: activeData.actionable_intelligence.enforcement_priority > 0.3 ? 'rgba(244,63,94,0.1)' : 'rgba(255,255,255,0.05)',
-                    padding: '2px 8px', borderRadius: '4px',
-                    border: activeData.actionable_intelligence.enforcement_priority > 0.3 ? '1px solid rgba(244,63,94,0.2)' : '1px solid rgba(255,255,255,0.08)'
-                  }}>
-                    {activeData.actionable_intelligence.enforcement_priority > 0.3
-                      ? (activeLang === 'en' ? 'HIGH PRIORITY' : 'उच्च प्राथमिकता')
-                      : (activeLang === 'en' ? 'MONITORING' : 'निऐंत्रण')}
-                  </span>
-                </div>
-
-                {activeData.actionable_intelligence.priority_justification && (
-                  <div style={{ fontSize: '11px', color: '#a1a1aa', lineHeight: 1.4, fontStyle: 'italic' }}>
-                    "{activeData.actionable_intelligence.priority_justification}"
-                  </div>
-                )}
-
-                {activeData.actionable_intelligence.field_team_assignment && (
-                  <div style={{
-                    background: 'rgba(255,255,255,0.02)',
-                    border: '1px solid rgba(255,255,255,0.04)',
-                    borderRadius: '10px',
-                    padding: '8px 10px',
-                    fontSize: '11px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '4px'
-                  }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#e4e4e7' }}>
-                      <span style={{ fontWeight: 700 }}>🚨 Dispatch Squad:</span>
-                      <span style={{ fontFamily: 'monospace', color: activeData.actionable_intelligence.enforcement_priority > 0.3 ? '#f43f5e' : '#60a5fa', fontWeight: 800 }}>
-                        {activeData.actionable_intelligence.field_team_assignment.team_id}
-                      </span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#a1a1aa' }}>
-                      <span>Squad Lead:</span>
-                      <span>{activeData.actionable_intelligence.field_team_assignment.team_lead}</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#a1a1aa' }}>
-                      <span>Squad Contact:</span>
-                      <span style={{ fontFamily: 'monospace' }}>{activeData.actionable_intelligence.field_team_assignment.contact}</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#a1a1aa' }}>
-                      <span>Response ETA:</span>
-                      <span style={{ color: '#fb923c', fontWeight: 700 }}>~{activeData.actionable_intelligence.field_team_assignment.eta_minutes} mins</span>
-                    </div>
-                  </div>
-                )}
-
-                {activeData.actionable_intelligence.recommended_actions && activeData.actionable_intelligence.recommended_actions.length > 0 && (
-                  <div style={{ borderTop: '1px solid rgba(255,255,255,0.04)', paddingTop: '8px' }}>
-                    <div style={{ fontSize: '10px', fontWeight: 800, color: '#e4e4e7', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
-                      Forensic Checklist:
-                    </div>
-                    <ul style={{ margin: 0, paddingLeft: '14px', fontSize: '11px', color: '#d4d4d8', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                      {activeData.actionable_intelligence.recommended_actions.map((act, idx) => (
-                        <li key={idx} style={{ lineHeight: 1.35 }}>{act}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* ── PRE-EMPTIVE FORECAST ── */}
-          {activeData?.pre_alerts && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span className="section-label" style={{ color: '#fb923c', letterSpacing: '0.2em' }}>
-                  {activeLang === 'en' ? 'PRE-EMPTIVE FORECAST'
-                  : activeLang === 'hi' ? '\u0906\u0917\u093E\u092E\u0940 \u092A\u0942\u0930\u094D\u0935\u093E\u0928\u0941\u092E\u093E\u0928'
-                  : '\u0906\u0917\u093E\u092E\u0940 \u0905\u0902\u0926\u093E\u091C'}
-                </span>
-                <span style={{ fontSize: 10, background: 'rgba(251,146,60,0.12)', border: '1px solid rgba(251,146,60,0.22)', color: '#fb923c', padding: '2px 8px', borderRadius: '50px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  {activeLang === 'en' ? 'Predictive' : '\u0905\u0928\u0941\u092E\u093E\u0928\u093F\u0924'}
-                </span>
-              </div>
-
-              <div style={{ background: 'rgba(251,146,60,0.025)', border: '1px solid rgba(251,146,60,0.12)', borderRadius: 14, padding: 14, position: 'relative', overflow: 'hidden' }}>
-                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '1.5px', background: 'linear-gradient(to right, #fb923c, transparent)' }}/>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#f4f4f5' }}>
-                    {translateSourceName(activeData.pre_alerts.source, activeLang)}
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#fb923c', fontFamily: 'monospace' }}>
-                      +{activeData.pre_alerts.estimated_aqi_increase} AQI
-                    </div>
-                    <div style={{ fontSize: 9, color: '#a1a1aa', fontWeight: 600, textTransform: 'uppercase', marginTop: 2 }}>
-                      {activeLang === 'en' ? 'Est. Impact' : '\u0938\u0902\u092D\u093E\u0935\u093F\u0924 \u092A\u094D\u0930\u092D\u093E\u0935'}
-                    </div>
-                  </div>
-                </div>
-                <p style={{ fontSize: 12, color: '#d4d4d8', lineHeight: 1.6, marginBottom: 10, fontWeight: 500 }}>
-                  {translatePreAlertAdvisory(activeData.pre_alerts.advisory, activeLang)}
-                </p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,0.03)', padding: '6px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.04)' }}>
-                  <span style={{ fontSize: 12, animation: 'livePulse 1.5s ease-in-out infinite' }}>&#x23F1;</span>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: '#a1a1aa' }}>
-                    {activeLang === 'en' ? 'Impact ETA: '
-                    : activeLang === 'hi' ? '\u092A\u094D\u0930\u092D\u093E\u0935 \u0915\u093E \u0938\u092E\u092F: '
-                    : '\u092A\u094D\u0930\u092D\u093E\u0935 \u0935\u0947\u0933: '}
-                    <span style={{ color: '#fb923c', fontFamily: 'monospace', fontWeight: 700 }}>
-                      ~{activeData.pre_alerts.eta_minutes} mins
-                    </span>
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ── ATTRIBUTED SOURCES ── */}
-          <div>
-            <div style={{ marginBottom: 12 }}>
-              <span className="section-label">{t.attributed_sources}</span>
-              {isInPlayback && currentHourIndex < 23 && (
-                <span style={{ marginLeft: 8, fontSize: 9, color: '#fbbf24', fontFamily: 'monospace', background: 'rgba(251,191,36,0.1)', padding: '1px 6px', borderRadius: 4, border: '1px solid rgba(251,191,36,0.2)' }}>
-                  REPLAY
-                </span>
-              )}
-            </div>
-            <div className="sources-list">
-              {ranked_candidates?.map((src, idx) => {
-                const score    = src?.score_breakdown?.confidence_score ?? 0;
-                const color    = confidenceColor(score);
-                const pct      = (score * 100).toFixed(0);
-                const emoji    = sourceEmoji(src?.type);
-                const isActive = activeSource === src?.id;
-                const isTop    = idx === 0 && isInPlayback && currentHourIndex < 23;
-                const typeLabel = translateSourceType(src?.type, activeLang);
-
-                return (
-                  <div
-                    key={src?.id ?? idx}
-                    className={`source-card${isActive ? ' active' : ''}${isTop ? ' playback-highlight' : ''}`}
-                    onClick={() => setActiveSource(isActive ? null : src?.id)}
-                  >
-                    <div className="source-icon-box">{emoji}</div>
-                    <div className="source-info">
-                      <div className="source-top">
-                        <span className="rank-badge">{t.rank_prefix}{src?.rank}</span>
-                        <span className="source-type-tag">{typeLabel}</span>
-                        {isTop && (
-                          <span style={{ fontSize: 9, color: '#fbbf24', fontFamily: 'monospace', marginLeft: 2 }}>&#x25B2; DOMINANT</span>
-                        )}
-                      </div>
-                      <div className="source-name">{translateSourceName(src?.name, activeLang)}</div>
-                      <div className="conf-bar-wrap">
-                        <div className="conf-bar-fill" style={{ width: `${pct}%`, background: color }}/>
-                      </div>
-                    </div>
-                    <div className="confidence-block">
-                      <div className="confidence-number" style={{ color }}>{pct}%</div>
-                      <div className="confidence-sub">{t.match}</div>
-                    </div>
-                  </div>
-                );
-              })}
-              {(!ranked_candidates || ranked_candidates.length === 0) && !loading && (
-                <div style={{ fontSize: 12, color: '#52525b', textAlign: 'center', padding: '20px 0' }}>
-                  No sources attributed
-                </div>
-              )}
-            </div>
-          </div>
-
-        </div>
-
-        {/* Footer */}
-        <div className="sidebar-footer">
-          <span className="footer-engine">{t.footer_engine}</span>
-          <span className="footer-version">
-            v{actionable_intelligence?.enforcement_priority ?? '1'}.04
-            {spikeActive && <span style={{ color: '#f87171', marginLeft: 6 }}>[SIM]</span>}
-            {usingCachedFallback && <span style={{ color: '#71717a', marginLeft: 6 }}>[cached]</span>}
-          </span>
-        </div>
-      </div>
-
-    </div>
+      </div>    </div>
   );
 }
