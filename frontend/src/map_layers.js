@@ -1,5 +1,5 @@
 /**
- * AeroTrace AI ΓÇö Map Layer Renderer Module
+ * AeroTrace A(Q)I ΓÇö Map Layer Renderer Module
  * ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
  * Modular Leaflet rendering engine for 3 core forensic layers:
  *   1. Station Grid Layer (monitoring stations with AQI-aware pulse)
@@ -118,7 +118,7 @@ const createSourceIcon = (source) => {
 const buildStationPopup = (station) => `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-width:180px;">
     <div style="font-weight:700;font-size:13px;color:#f8fafc;margin-bottom:4px;">
-      \uD83D\uDCCD ${station.name}
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:4px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${station.name}
     </div>
     <div style="font-size:11px;color:#94a3b8;line-height:1.5;">
       <div>Network: <span style="color:#cbd5e1;">${station.network}</span></div>
@@ -142,7 +142,7 @@ const buildSourcePopup = (source) => {
   return `
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-width:200px;">
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
-        <span style="font-size:16px;">${emoji}</span>
+        <span style="display:inline-flex;align-items:center;color:#60a5fa;margin-right:2px;">${getSourceIconSvg(source.source_type)}</span>
         <span style="font-weight:700;font-size:12px;color:#f8fafc;">${source.name || 'Unidentified Source'}</span>
       </div>
       <div style="font-size:11px;color:#94a3b8;line-height:1.6;">
