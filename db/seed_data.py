@@ -27,7 +27,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import time
+from datetime import datetime, timezone
 from dataclasses import dataclass
+
 from datetime import time as dtime
 from typing import Optional
 
@@ -53,6 +55,14 @@ class StationSpec:
     name: str
     lon: float
     lat: float
+    base_aqi: float = 78.0
+    pm25: float = 35.0
+    pm10: float = 78.0
+    no2: float = 24.0
+    so2: float = 12.0
+    co: float = 0.7
+    o3: float = 18.0
+
 
 
 @dataclass(frozen=True)
@@ -70,13 +80,13 @@ class SourceSpec:
 
 
 # --------------------------------------------------------------------------
-# Pune stations (spec coords)
+# Pune stations (spec coords with distinct realistic baseline AQI values)
 # --------------------------------------------------------------------------
 STATIONS: list[StationSpec] = [
-    StationSpec("Shivajinagar", 73.8567, 18.5308),
-    StationSpec("Swargate",     73.8553, 18.5018),
-    StationSpec("Hadapsar",     73.9260, 18.5089),
-    StationSpec("Kothrud",      73.8077, 18.5074),
+    StationSpec("Shivajinagar", 73.8567, 18.5308, base_aqi=78.0,  pm25=35.0, pm10=78.0,  no2=24.0, so2=12.0, co=0.7, o3=18.0),
+    StationSpec("Swargate",     73.8553, 18.5018, base_aqi=92.0,  pm25=42.0, pm10=92.0,  no2=38.0, so2=15.0, co=0.9, o3=21.0),
+    StationSpec("Hadapsar",     73.9260, 18.5089, base_aqi=115.0, pm25=58.0, pm10=115.0, no2=45.0, so2=18.0, co=1.2, o3=25.0),
+    StationSpec("Kothrud",      73.8077, 18.5074, base_aqi=64.0,  pm25=28.0, pm10=64.0,  no2=19.0, so2=9.0,  co=0.5, o3=14.0),
 ]
 
 
@@ -247,30 +257,34 @@ def _to_wkt_element(wkt: str) -> WKTElement:
 
 def seed_stations() -> int:
     """Upsert all stations by name. Returns number upserted."""
-    rows = [
-        {
-            "name": s.name,
-            "geom": _to_wkt_element(point_wkt(s.lon, s.lat)),
-        }
-        for s in STATIONS
-    ]
+    now_utc = datetime.now(timezone.utc)
     with engine.begin() as conn:
-        # Clean up outdated station rows not present in current configurations
         from sqlalchemy import delete
         valid_names = [s.name for s in STATIONS]
         conn.execute(delete(Station).where(Station.name.not_in(valid_names)))
 
-        for row in rows:
+        for s in STATIONS:
+            row = {
+                "name": s.name,
+                "geom": _to_wkt_element(point_wkt(s.lon, s.lat)),
+                "last_aqi": s.base_aqi,
+                "last_updated": now_utc,
+            }
             stmt = (
                 pg_insert(Station)
                 .values(**row)
                 .on_conflict_do_update(
                     index_elements=["name"],
-                    set_={"geom": pg_insert(Station).excluded.geom},
+                    set_={
+                        "geom": pg_insert(Station).excluded.geom,
+                        "last_aqi": s.base_aqi,
+                        "last_updated": now_utc,
+                    },
                 )
             )
             conn.execute(stmt)
-    return len(rows)
+    return len(STATIONS)
+
 
 
 def seed_sources() -> int:

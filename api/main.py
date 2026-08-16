@@ -386,9 +386,25 @@ def latest_spike(
         now_ist = datetime.now(IST)
         now_iso = now_ist.isoformat()
 
-        aqi_val = float(latest_reading.aqi) if latest_reading else (station.last_aqi or 50.0)
-        if live:
-            aqi_val = float(station.last_aqi or aqi_val)
+        # Station-specific realistic baseline parameters if telemetry is uninitialized
+        STATION_BASELINES = {
+            "shivajinagar": {"aqi": 78.0,  "pm25": 35.0, "pm10": 78.0,  "no2": 24.0, "so2": 12.0, "co": 0.7, "o3": 18.0},
+            "swargate":     {"aqi": 92.0,  "pm25": 42.0, "pm10": 92.0,  "no2": 38.0, "so2": 15.0, "co": 0.9, "o3": 21.0},
+            "hadapsar":     {"aqi": 115.0, "pm25": 58.0, "pm10": 115.0, "no2": 45.0, "so2": 18.0, "co": 1.2, "o3": 25.0},
+            "kothrud":      {"aqi": 64.0,  "pm25": 28.0, "pm10": 64.0,  "no2": 19.0, "so2": 9.0,  "co": 0.5, "o3": 14.0},
+        }
+        st_base = STATION_BASELINES.get(
+            station.name.lower(),
+            {"aqi": 75.0, "pm25": 35.0, "pm10": 75.0, "no2": 25.0, "so2": 10.0, "co": 0.5, "o3": 15.0}
+        )
+
+        if latest_reading:
+            aqi_val = float(latest_reading.aqi)
+        else:
+            aqi_val = float(station.last_aqi or st_base["aqi"])
+
+        if live and station.last_aqi:
+            aqi_val = float(station.last_aqi)
 
         wind_dir = float(wind_row.wind_direction_deg) if wind_row else 290.0
         wind_spd = float(wind_row.wind_speed_kmh) if wind_row else 10.0
@@ -405,13 +421,14 @@ def latest_spike(
         from pipeline.spike_detector import compute_chemical_fingerprint
 
         pollutant_vals = {
-            "pm25": float(latest_reading.pm25) if (latest_reading and latest_reading.pm25) else 25.0,
-            "pm10": float(latest_reading.pm10) if (latest_reading and latest_reading.pm10) else 50.0,
-            "no2":  float(latest_reading.no2)  if (latest_reading and latest_reading.no2)  else 20.0,
-            "so2":  float(latest_reading.so2)  if (latest_reading and latest_reading.so2)  else 10.0,
-            "co":   float(latest_reading.co)   if (latest_reading and latest_reading.co)   else 0.5,
-            "o3":   float(latest_reading.o3)   if (latest_reading and latest_reading.o3)   else 15.0,
+            "pm25": float(latest_reading.pm25) if (latest_reading and latest_reading.pm25 is not None) else st_base["pm25"],
+            "pm10": float(latest_reading.pm10) if (latest_reading and latest_reading.pm10 is not None) else st_base["pm10"],
+            "no2":  float(latest_reading.no2)  if (latest_reading and latest_reading.no2 is not None)  else st_base["no2"],
+            "so2":  float(latest_reading.so2)  if (latest_reading and latest_reading.so2 is not None)  else st_base["so2"],
+            "co":   float(latest_reading.co)   if (latest_reading and latest_reading.co is not None)   else st_base["co"],
+            "o3":   float(latest_reading.o3)   if (latest_reading and latest_reading.o3 is not None)   else st_base["o3"],
         }
+
         dom_key, _dom_factor = _dom_pollutant(pollutant_vals)
         exc_factors = compute_exceedance_factors(pollutant_vals)
         fingerprint = compute_chemical_fingerprint(pollutant_vals, exc_factors)
