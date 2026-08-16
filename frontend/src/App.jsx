@@ -1489,7 +1489,7 @@ export default function App() {
           </div>
           <div style={{ fontSize: '12px', color: '#a1a1aa', marginBottom: '12px', lineHeight: '1.4' }}>
             {activeLang === 'hi'
-              ? '\u0935\u093E\u0938\u094D\u0924\u0935\u093F\u0915 \u0938\u092E\u092F \u0938\u0947\u0902\u0938\u0930 \u0928\u0947\u091F\u0935\u0930\u094D\u0915 \u0928\u0947 \u0905\u0932\u0930\u094D\u091F \u091F\u094D\u0930\u093F\u0917\u0930 \u0915\u093F\u092F\u093E'
+              ? '\u0935\u093E\u0938\u094D\u0924\u0935\u093F\u0915 \u0938\u092E\u092F \u0938\u0947\u0902\u0938\u0930 \u0928\u0947\u091F\u0935\u0930\u094D\u0915 \u0928\u0947\u0905\u0932\u0930\u094D\u091F \u091F\u094D\u0930\u093F\u0917\u0930 \u0915\u093F\u092F\u093E'
               : activeLang === 'mr'
               ? '\u0930\u093F\u0905\u0932-\u091F\u093E\u0907\u092E \u0938\u0947\u0928\u094D\u0938\u0930 \u0928\u0947\u091F\u0935\u0930\u094D\u0915\u0928\u0947 \u0905\u0932\u0930\u094D\u091F \u091F\u094D\u0930\u093F\u0917\u0930 \u0915\u0947\u0932\u093E'
               : `Real-time sensor network triggered an alert at ${new Date(websocketAlert.timestamp).toLocaleTimeString()}`}
@@ -2069,7 +2069,9 @@ export default function App() {
         }}>
           <div className={`live-dot status-${(isFetching || loading || connectionStatus === 'refreshing') ? 'refreshing' : connectionStatus}`}/>
           <span className="live-text" style={{ fontFamily: 'monospace', fontSize: '11px', letterSpacing: '0.02em' }}>
-            {(isFetching || loading || connectionStatus === 'refreshing')
+            {spikeLoading
+              ? '⚡ SIMULATING POLLUTION SPIKE & GENERATING LLM DISPATCH...'
+              : (isFetching || loading || connectionStatus === 'refreshing')
               ? '⏳ FETCHING BACKGROUND DATA (OWM / WAQI / CPCB)...'
               : connectionStatus === 'live'
               ? '● LIVE BACKGROUND SYNC ACTIVE (OWM, WAQI, CPCB)'
@@ -2077,6 +2079,7 @@ export default function App() {
               ? 'Stale Telemetry'
               : 'Offline'}
           </span>
+
           {lastUpdated && connectionStatus === 'live' && !isFetching && !loading && (
             <span style={{ fontSize: 9, color: '#71717a', fontFamily: 'monospace', marginLeft: 4 }}>
               {fmt(lastUpdated)}
