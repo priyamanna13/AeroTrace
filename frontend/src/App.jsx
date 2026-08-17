@@ -1522,8 +1522,8 @@ export default function App() {
       {/* ── SIDEBAR ── */}
       <div className="sidebar">
         <div className="sidebar-scroll">
-          {/* Telemetry Loader Banner */}
-          {(connectionStatus === 'refreshing' || spikeLoading || loading || isFetching) && (
+          {/* Telemetry Loader Banner — only shown on initial boot before dashboardData is loaded */}
+          {(loading && !dashboardData) && (
             <div style={{
               background: 'rgba(59, 130, 246, 0.12)',
               border: '1px solid rgba(59, 130, 246, 0.3)',
@@ -1553,6 +1553,7 @@ export default function App() {
               FETCHING LIVE TELEMETRY (OWM / WAQI / CPCB)... PLEASE WAIT
             </div>
           )}
+
 
           {/* Branding Header */}
           <div style={{ padding: '0 0 10px 0', borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: '10px' }}>
@@ -2060,40 +2061,46 @@ export default function App() {
           })}
         </MapContainer>
 
-        {/* ── LIVE BADGE ── */}
-        <div className="live-badge" style={{
-          display: 'flex', alignItems: 'center', gap: '8px',
-          background: (isFetching || loading || connectionStatus === 'refreshing') ? 'rgba(59, 130, 246, 0.2)' : 'rgba(8, 8, 10, 0.85)',
-          border: (isFetching || loading || connectionStatus === 'refreshing') ? '1px solid rgba(59, 130, 246, 0.4)' : '1px solid rgba(255,255,255,0.08)',
-          transition: 'all 0.3s ease'
-        }}>
-          <div className={`live-dot status-${(isFetching || loading || connectionStatus === 'refreshing') ? 'refreshing' : connectionStatus}`}/>
-          <span className="live-text" style={{ fontFamily: 'monospace', fontSize: '11px', letterSpacing: '0.02em' }}>
-            {spikeLoading
-              ? '⚡ SIMULATING POLLUTION SPIKE & GENERATING LLM DISPATCH...'
-              : (isFetching || loading || connectionStatus === 'refreshing')
-              ? '⏳ FETCHING BACKGROUND DATA (OWM / WAQI / CPCB)...'
-              : connectionStatus === 'live'
-              ? '● LIVE BACKGROUND SYNC ACTIVE (OWM, WAQI, CPCB)'
-              : connectionStatus === 'stale'
-              ? 'Stale Telemetry'
-              : 'Offline'}
-          </span>
-
-          {lastUpdated && connectionStatus === 'live' && !isFetching && !loading && (
-            <span style={{ fontSize: 9, color: '#71717a', fontFamily: 'monospace', marginLeft: 4 }}>
-              {fmt(lastUpdated)}
-            </span>
-          )}
-        </div>
-
-        {/* ── STATION SELECTOR BAR ── */}
+        {/* ── TOP CONTROL CONTAINER (Flex row to prevent badge & station selector overlap) ── */}
         <div style={{
-          position: 'absolute', top: '20px', left: '160px', zIndex: 1000,
-          display: 'flex', gap: '6px', background: 'rgba(8,8,10,0.85)',
-          padding: '4px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)',
-          backdropFilter: 'blur(20px)',
+          position: 'absolute', top: '20px', left: '20px', zIndex: 1000,
+          display: 'flex', alignItems: 'center', gap: '10px'
         }}>
+          {/* ── LIVE BADGE ── */}
+          <div className="live-badge" style={{
+            position: 'relative', top: 'auto', left: 'auto',
+            display: 'flex', alignItems: 'center', gap: '8px',
+            background: (isFetching || loading || connectionStatus === 'refreshing') ? 'rgba(59, 130, 246, 0.2)' : 'rgba(8, 8, 10, 0.85)',
+            border: (isFetching || loading || connectionStatus === 'refreshing') ? '1px solid rgba(59, 130, 246, 0.4)' : '1px solid rgba(255,255,255,0.08)',
+            transition: 'all 0.3s ease'
+          }}>
+            <div className={`live-dot status-${(isFetching || loading || connectionStatus === 'refreshing') ? 'refreshing' : connectionStatus}`}/>
+            <span className="live-text" style={{ fontFamily: 'monospace', fontSize: '11px', letterSpacing: '0.02em' }}>
+              {spikeLoading
+                ? '⚡ SIMULATING POLLUTION SPIKE & GENERATING LLM DISPATCH...'
+                : (isFetching || loading || connectionStatus === 'refreshing')
+                ? '⏳ FETCHING BACKGROUND DATA...'
+                : connectionStatus === 'live'
+                ? '● LIVE BACKGROUND SYNC ACTIVE'
+                : connectionStatus === 'stale'
+                ? 'Stale Telemetry'
+                : 'Offline'}
+            </span>
+
+            {lastUpdated && connectionStatus === 'live' && !isFetching && !loading && (
+              <span style={{ fontSize: 9, color: '#71717a', fontFamily: 'monospace', marginLeft: 4 }}>
+                {fmt(lastUpdated)}
+              </span>
+            )}
+          </div>
+
+          {/* ── STATION SELECTOR BAR ── */}
+          <div style={{
+            display: 'flex', gap: '6px', background: 'rgba(8,8,10,0.85)',
+            padding: '4px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)',
+            backdropFilter: 'blur(20px)',
+          }}>
+
           {STATION_SCENARIOS.map((scen) => {
             const label    = scen[activeLang] || scen.en;
             const sublabel = scen[`sub_${activeLang}`] || scen.sub_en;
@@ -2126,6 +2133,8 @@ export default function App() {
             );
           })}
         </div>
+      </div>
+
 
         {/* ── MET STRIP ── */}
         <div className="met-badge">
