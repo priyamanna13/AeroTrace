@@ -17,7 +17,7 @@
 
 **[https://aqi-dashboard-pxpo.onrender.com/](https://aqi-dashboard-pxpo.onrender.com/)**
 
-> ⚠️ Hosted on Render's free tier — the backend may take 30-60 seconds to spin up on first load if it's been idle. Please allow it a moment to wake up. Keep refreshing it.
+> ⚠️ Hosted on Render's free tier — the backend may take 30-60 seconds to spin up on first load if it has been idle.
 
 
 ## 📑 Table of Contents
@@ -36,7 +36,7 @@
 
 ## 🌍 About the Project
 
-**AeroTrace A(Q)I** is a high-performance, real-time geospatial forensic engine designed to identify and attribute the exact sources of acute air pollution spikes. Instead of merely reporting bad air quality, AeroTrace combines live telemetry from environmental monitors with real-time meteorological data and geospatial analysis to answer the critical question: *"Where is this pollution coming from right now, and what is causing it?"*
+**AeroTrace A(Q)I** is a high-performance, real-time geospatial forensic engine designed to identify and attribute the exact sources of acute air pollution spikes. Instead of merely reporting bad air quality, AeroTrace combines live telemetry from environmental monitors with real-time meteorological data, ML anomaly detection, and geospatial analysis to answer the critical question: *"Where is this pollution coming from right now, and what is causing it?"*
 
 It is built to empower municipal corporations, environmental regulators, and public health officials with automated, actionable intelligence for immediate enforcement and mitigation.
 
@@ -44,10 +44,11 @@ It is built to empower municipal corporations, environmental regulators, and pub
 
 ## ✨ Key Features
 
-- **Live Telemetry & Spike Detection:** Continuously ingests data from CPCB, WAQI, and OpenWeatherMap Air APIs, instantly detecting abnormal pollution spikes.
-- **Geospatial Wind Cone Filtering:** Utilizes PostGIS to dynamically calculate upwind trajectories and filter potential emission sources within the direct path of the wind.
-- **Chemical Fingerprint Matching:** Analyzes the ratios of specific pollutants (e.g., PM2.5/PM10, CO/NO2) to match the spike against known emission profiles (e.g., vehicular exhaust, industrial combustion, waste burning).
-- **Automated Forensic Action Center:** Dispatches actionable intelligence, calculating confidence scores, and recommending immediate enforcement actions (e.g., deploying inspectors, activating water sprinklers).
+- **Live Telemetry & ML Anomaly Detection:** Continuously ingests data from CPCB, WAQI, and OpenWeatherMap Air APIs, utilizing `IsolationForest` ML anomaly detection to distinguish genuine spikes from normal diurnal variations.
+- **Geospatial Wind Cone Filtering:** Utilizes PostGIS spatial indexing (`ST_DWithin`, `ST_Intersects`) and Pasquill-Gifford stability models to dynamically calculate upwind trajectories and filter potential emission sources within the direct path of the wind.
+- **Chemical Fingerprint Matching:** Analyzes pollutant ratios (e.g., PM2.5/PM10, CO/NO2, SO2/NO2) to match the spike against known emission profiles (vehicular exhaust, industrial combustion, construction dust, waste burning).
+- **Google Gemini Multilingual Dispatch:** Generates dynamic, 2-sentence enforcement advisories in English (`en`), Hindi (`hi`), and Marathi (`mr`) powered by Google Gemini API.
+- **Automated Forensic Action Center:** Dispatches actionable intelligence, calculates confidence scores, and recommends immediate enforcement actions (deploying inspectors, water sprinklers, site notices).
 
 ---
 
@@ -55,22 +56,24 @@ It is built to empower municipal corporations, environmental regulators, and pub
 
 **Frontend:**
 - React (Vite)
+- Leaflet.js
 - Tailwind CSS
 - GSAP & Recharts
 
-**Backend:**
+**Backend & AI/ML:**
 - Python 3.10+
 - FastAPI
+- Google Gemini API (`google-generativeai`)
+- Scikit-Learn (`IsolationForest`)
 - APScheduler
 
 **Database & Geospatial:**
-- PostgreSQL
-- PostGIS
+- PostgreSQL 16 + PostGIS 3.4
 - SQLAlchemy / GeoAlchemy2
 
 **DevOps & External APIs:**
 - Docker & Docker Compose
-- Overpass API (OSM)
+- Overpass API (OpenStreetMap)
 - CPCB CAAQMS, WAQI, OpenWeatherMap
 
 ---
@@ -80,11 +83,11 @@ It is built to empower municipal corporations, environmental regulators, and pub
 ```mermaid
 graph TD
     A[React/Vite Dashboard] <-->|WebSocket / REST| B(FastAPI Backend Engine)
-    B -->|Ingest Telemetry| C[External APIs: CPCB, WAQI, OWM Air]
-    B -->|Fetch Wind Data| D[OWM Weather API]
-    B -->|Geospatial Query| E[Overpass API]
-    B <-->|CRUD & Spatial Intersects| F[(PostgreSQL + PostGIS)]
-    B -->|Trigger Alert| A
+    B -->|1. Ingest Telemetry| C[External APIs: CPCB, WAQI, OWM Air]
+    B -->|2. ML Anomaly Detection| M[IsolationForest / Ngrok ML Service]
+    B -->|3. Upwind Trajectory Query| E[PostgreSQL + PostGIS & Overpass API]
+    B -->|4. Multilingual Dispatch| G[Google Gemini LLM Engine]
+    B -->|5. Broadcast Alert| A
 ```
 
 ---
@@ -96,19 +99,19 @@ Follow these steps to set up the project locally.
 ### Prerequisites
 - Node.js v18+
 - Python 3.10+
-- Docker & Docker Compose
+- Docker & Docker Compose (Docker Desktop)
 
 ### Installation
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/priyamanna13/aqi-forensic-attribution-engine.git
-   cd aqi-forensic-attribution-engine
+   git clone https://github.com/priyamanna13/AeroTrace.git
+   cd AeroTrace
    ```
 
 2. **Start the Database**
    ```bash
-   # Starts the PostgreSQL + PostGIS container in the background
+   # Starts the PostGIS container in the background
    docker compose up -d db
    ```
 
@@ -134,7 +137,8 @@ Follow these steps to set up the project locally.
    npm install
    npm run dev
    ```
-*(Note: Windows users can simply run `start_dev.bat` from the root directory to launch all services automatically).*
+
+> 💡 **Windows Users:** Simply double-click `start_dev.bat` from the root directory to launch all services automatically!
 
 ---
 
@@ -154,6 +158,10 @@ POSTGRES_PORT=5432
 OWM_API_KEY=your_openweathermap_api_key
 CPCB_API_KEY=your_cpcb_api_key
 WAQI_API_KEY=your_waqi_api_key
+
+# AI & ML Integration
+GEMINI_API_KEY=your_google_gemini_api_key
+ML_MODEL_URL=https://vocalize-oncoming-wolf.ngrok-free.dev
 ```
 
 ---
@@ -162,15 +170,15 @@ WAQI_API_KEY=your_waqi_api_key
 
 Once all services are running:
 1. Open your browser and navigate to `http://localhost:5173`.
-2. Monitor the real-time Air Quality Index dashboard.
-3. When a simulated or live AQI spike crosses the threshold, the system will automatically lock down the dashboard and display the **Forensic Action Center**.
-4. Review the upwind telemetry, chemical fingerprint analysis, and the recommended enforcement dispatches.
+2. Monitor real-time air quality feeds and map layers for Pune monitoring stations.
+3. Click **"Trigger Spike Simulation"** to simulate an acute pollution spike.
+4. Review upwind plume trajectory, chemical fingerprint matching, and dynamic Google Gemini dispatches in English, Hindi, and Marathi in the **Forensic Action Center**.
 
 ---
 
 ## 🤝 Contributing
 
-Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+Contributions make the open-source community an incredible place to learn, inspire, and create. Any contributions are **greatly appreciated**.
 
 1. Fork the Project
 2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
@@ -193,6 +201,6 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 **Adarsh Maurya**
 - GitHub: [@adarsh130905maurya](https://github.com/adarsh130905maurya)
-  
+
 **Anish Maurya**
 - GitHub: [@anish76948](https://github.com/anish76948)
