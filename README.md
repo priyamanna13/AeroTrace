@@ -84,6 +84,13 @@ It empowers municipal corporations, environmental regulators, and public health 
 
 ```mermaid
 flowchart TD
+    classDef orange fill:#e76f51,stroke:#264653,stroke-width:1.5px,color:#ffffff
+    classDef blue fill:#457b9d,stroke:#1d3557,stroke-width:1.5px,color:#ffffff
+    classDef green fill:#52b788,stroke:#1b4332,stroke-width:1.5px,color:#ffffff
+    classDef teal fill:#2a9d8f,stroke:#1d3557,stroke-width:1.5px,color:#ffffff
+    classDef purple fill:#7b2cbf,stroke:#3c096c,stroke-width:1.5px,color:#ffffff
+    classDef gold fill:#e9c46a,stroke:#264653,stroke-width:1.5px,color:#1d3557
+
     subgraph S1["1. MULTI-SOURCE INGESTION LAYER"]
         CPCB["CPCB CAAQMS Feed (data.gov.in)"]
         WAQI["WAQI Real-Time Feed"]
@@ -104,7 +111,7 @@ flowchart TD
 
     subgraph S4["4. GEOSPATIAL FORENSIC ATTRIBUTION ENGINE"]
         WIND_CONE["Pasquill-Gifford Plume Wind-Cone Modeling"]
-        POSTGIS["PostgreSQL + PostGIS Spatial Engine (ST_DWithin & ST_Intersects)"]
+        POSTGIS[("PostgreSQL + PostGIS Spatial Engine")]
         OVERPASS["OpenStreetMap Overpass API (Dynamic Source Discovery)"]
         CHEM_MATCH["Chemical Fingerprint & Operational Schedule Matcher"]
     end
@@ -134,7 +141,14 @@ flowchart TD
 
     CONFIDENCE --> GEMINI --> VITE
     SPIKE -->|Real-time REST & WebSocket| VITE --> ACTION_CTR
+
+    class CPCB,WAQI,OWM_AIR,OWM_WX,VITE,ACTION_CTR orange
+    class CONSENSUS,SCALING,NAQI,SPIKE,CHEM_MATCH,CONFIDENCE blue
+    class POSTGIS green
+    class OVERPASS teal
+    class ML_MODEL,GEMINI purple
 ```
+
 
 ---
 
