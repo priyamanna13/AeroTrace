@@ -1,8 +1,15 @@
 # Secrets — never commit a real .env
 .env
+.env*
+*.env
+
+# Node modules & build artifacts
+node_modules/
+dist/
 
 # Task 2 — weather API response cache (contains cached OWM payloads + any keys)
 api_cache/
+
 
 # Python
 __pycache__/
